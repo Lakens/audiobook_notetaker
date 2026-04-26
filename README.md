@@ -289,7 +289,99 @@ Or copy `index.audio-note.js` over `index.js` before building.
 
 ---
 
-## Windows automation pipeline for audio notes and AI tasks
+## Windows watcher script for transcription (Ollama + Whisper)
+
+This repo includes a scheduled-task-friendly script:
+
+- [scripts/transcribe_audio_notes.ps1](scripts/transcribe_audio_notes.ps1)
+
+What it does on each run:
+
+1. Checks whether Ollama is running.
+2. If not running, starts `ollama serve` and waits until ready.
+3. Scans `audio_note_*` files in both folders:
+  - `C:\Users\dlakens\OneDrive - TU Eindhoven\obsidian\09_audio_video_notes\audio_notes`
+  - `C:\Users\dlakens\OneDrive - TU Eindhoven\obsidian\09_audio_video_notes\AI_task`
+4. For files without a matching `.md` yet, runs local transcription with your Whisper model.
+5. Writes transcripts as `.md` files in the same folder as each source audio file.
+
+Default command:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\transcribe_audio_notes.ps1
+```
+
+Optional parameters:
+
+```powershell
+.
+\scripts\transcribe_audio_notes.ps1 \
+  -AudioFolders "C:\Users\dlakens\OneDrive - TU Eindhoven\obsidian\09_audio_video_notes\audio_notes","C:\Users\dlakens\OneDrive - TU Eindhoven\obsidian\09_audio_video_notes\AI_task" \
+  -WhisperModel whisper \
+  -LogPath "C:\Users\dlakens\OneDrive - TU Eindhoven\obsidian\09_audio_video_notes\audio_notes\transcribe_audio_notes.log"
+```
+
+To re-transcribe everything (overwrite existing `.md` files):
+
+```powershell
+.\scripts\transcribe_audio_notes.ps1 -ReprocessAll
+```
+
+If `-LogPath` is omitted, the script logs to:
+
+```text
+<FirstAudioFolder>\transcribe_audio_notes.log
+```
+
+### Import ready Task Scheduler job
+
+An importable XML is included at:
+
+- [scripts/task_scheduler/transcribe_audio_notes_task.xml](scripts/task_scheduler/transcribe_audio_notes_task.xml)
+
+Import steps:
+
+1. Open **Task Scheduler**.
+2. Select **Task Scheduler Library**.
+3. Click **Import Task...**.
+4. Choose `scripts/task_scheduler/transcribe_audio_notes_task.xml`.
+5. Save the task.
+
+The imported task is configured to:
+
+- Run every 5 minutes
+- Start when available if a run was missed
+- Ignore overlapping runs
+- Execute the PowerShell script over both `audio_notes` and `AI_task` folders with the default log path in `audio_notes`
+
+## Release Safety Checklist
+
+Before pushing to a public repository:
+
+1. Search for personal machine paths and usernames:
+  - Example pattern: `C:\Users\<name>`
+2. Remove vault-specific private paths from defaults:
+  - Prefer USERPROFILE-based defaults or placeholders.
+3. Check for credentials/secrets:
+  - API keys
+  - tokens
+  - passwords
+  - private keys
+4. Ensure `.gitignore` excludes local runtime artifacts:
+  - logs
+  - env files
+  - build outputs
+5. Re-scan before commit with ripgrep:
+
+```powershell
+rg -n "api[_-]?key|token|secret|password|BEGIN RSA|BEGIN OPENSSH|C:\\Users\\" -S
+```
+
+6. Confirm docs use generic placeholders:
+  - `C:\path\to\...`
+  - `C:\Users\<you>\...`
+
+## Windows automation pipeline for audio notes and AI tasks (new setup)
 
 This repository now includes a full Windows background automation pipeline:
 
@@ -393,30 +485,3 @@ Use these patterns to avoid popups:
 - VBScript launchers: wscript.exe //B
 - PowerShell actions: add -WindowStyle Hidden and -NonInteractive
 - Prefer one hidden launcher for multi-step workflows
-
-## Release Safety Checklist
-
-Before pushing to a public repository:
-
-1. Search for personal machine paths and usernames:
-  - Example pattern: `C:\Users\<name>`
-2. Remove vault-specific private paths from defaults:
-  - Prefer USERPROFILE-based defaults or placeholders.
-3. Check for credentials/secrets:
-  - API keys
-  - tokens
-  - passwords
-  - private keys
-4. Ensure `.gitignore` excludes local runtime artifacts:
-  - logs
-  - env files
-  - build outputs
-5. Re-scan before commit with ripgrep:
-
-```powershell
-rg -n "api[_-]?key|token|secret|password|BEGIN RSA|BEGIN OPENSSH|C:\\Users\\" -S
-```
-
-6. Confirm docs use generic placeholders:
-  - `C:\path\to\...`
-  - `C:\Users\<you>\...`
