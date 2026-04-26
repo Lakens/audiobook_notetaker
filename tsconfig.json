@@ -1,0 +1,7 @@
+{
+  "extends": "@react-native/typescript-types/tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "baseUrl": "."
+  }
+}

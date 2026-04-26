@@ -1,0 +1,33 @@
+<!--
+  Add these lines to android/app/src/main/AndroidManifest.xml, inside <manifest> but OUTSIDE <application>.
+  react-native-track-player adds some of these automatically via its own manifest merge,
+  but include them explicitly if autolinking misses them.
+-->
+
+<!-- Storage access (needed to read/write to the OneDrive folder) -->
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+    android:maxSdkVersion="32" />
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+    android:maxSdkVersion="32" />
+<!-- Android 11+ (API 30+): full external storage access -->
+<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+<!-- Microphone access for hold-to-record audio notes -->
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+<!-- Required by react-native-track-player for background audio -->
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<!-- Android 14+ requires the media_playback type to be declared explicitly -->
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+<!-- Wake lock: keep CPU alive during background playback -->
+<uses-permission android:name="android.permission.WAKE_LOCK" />
+<!-- Receive media button events (headphone buttons) -->
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+<!--
+  Inside <application>, add the track-player service if not auto-merged:
+
+  <service
+      android:name="com.doublesymmetry.trackplayer.service.MusicService"
+      android:exported="false"
+      android:foregroundServiceType="mediaPlayback" />
+-->
