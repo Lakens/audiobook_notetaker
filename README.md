@@ -4,6 +4,41 @@ A standalone Android audio player that writes timestamps to the same
 `timestamp_log.json` used by the Obsidian vault, so `process_timestamps.py`
 can fill in transcript text exactly as it does for the in-Obsidian player.
 
+## Quick Start
+
+For a first-time install on Windows:
+
+1. Install prerequisites:
+  - Node.js 18+
+  - JDK 17
+  - Android Studio with SDK 33+
+2. Clone the repo and install dependencies:
+
+```powershell
+git clone https://github.com/Lakens/audiobook_notetaker.git
+cd audiobook_notetaker
+npm install
+```
+
+3. Build and run:
+
+```powershell
+npx react-native run-android
+```
+
+4. For release APK:
+
+```powershell
+cd android
+./gradlew assembleRelease
+```
+
+5. Open the app settings and configure timestamp path:
+
+```text
+/storage/emulated/0/obsidian/99 - System/timestamp_log.json
+```
+
 ## Features
 
 | Feature | How |
@@ -358,3 +393,30 @@ Use these patterns to avoid popups:
 - VBScript launchers: wscript.exe //B
 - PowerShell actions: add -WindowStyle Hidden and -NonInteractive
 - Prefer one hidden launcher for multi-step workflows
+
+## Release Safety Checklist
+
+Before pushing to a public repository:
+
+1. Search for personal machine paths and usernames:
+  - Example pattern: `C:\Users\<name>`
+2. Remove vault-specific private paths from defaults:
+  - Prefer USERPROFILE-based defaults or placeholders.
+3. Check for credentials/secrets:
+  - API keys
+  - tokens
+  - passwords
+  - private keys
+4. Ensure `.gitignore` excludes local runtime artifacts:
+  - logs
+  - env files
+  - build outputs
+5. Re-scan before commit with ripgrep:
+
+```powershell
+rg -n "api[_-]?key|token|secret|password|BEGIN RSA|BEGIN OPENSSH|C:\\Users\\" -S
+```
+
+6. Confirm docs use generic placeholders:
+  - `C:\path\to\...`
+  - `C:\Users\<you>\...`
